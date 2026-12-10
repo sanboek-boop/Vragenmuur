@@ -14,7 +14,38 @@ const fb=initializeApp(cfg,screen==="participant"?"vragenmuur-deelnemer":"vragen
 const auth=getAuth(fb),db=getDatabase(fb);
 const $=s=>document.querySelector(s),app=$("#app");
 function el(tag,props={},...children){const node=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')node.className=v;else if(k==='text')node.textContent=v;else if(k.startsWith('on'))node.addEventListener(k.slice(2),v);else if(k==='value')node.value=v;else if(k==='checked')node.checked=v;else if(k==='disabled')node.disabled=v;else node.setAttribute(k,v)}for(const c of children.flat()){if(c!==null&&c!==undefined)node.append(c instanceof Node?c:document.createTextNode(String(c)))}return node}function button(t,fn,secondary=false,disabled=false){return el('button',{class:secondary?'secondary':'',onclick:fn,disabled,type:'button'},t)}function field(label,id,value,kind='input',options=[]){let f=kind==='select'?el('select',{id},...options.map(([v,t])=>el('option',{value:v},t))):el(kind,{id});f.value=value;return el('div',{},el('label',{for:id},label),f)}
-function avatar(i){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 100 130");svg.setAttribute("class","avatar");svg.setAttribute("aria-hidden","true");const C=["#2886A3","#2F6051","#7F8E5C","#ACD1AE","#B0A073"];const k=i%10,shirt=C[[0,1,2,0,1,0,2,1,0,2][k]],pants=C[[1,0,1,2,0,1,0,2,1,0][k]];const armL=["M36 50Q26 62 22 79","M36 50Q23 56 18 67","M36 50Q26 62 22 79","M36 50Q24 54 16 42","M36 50Q25 65 21 75"][k%5];const armR=["M64 50Q74 62 78 79","M64 50Q76 56 81 67","M64 50Q77 53 84 41","M64 50Q74 62 78 79","M64 50Q74 65 79 75"][k%5];svg.innerHTML='<ellipse cx="50" cy="124" rx="27" ry="3" fill="#B0A073"/><path d="M43 83L40 119M57 83L62 119" stroke="'+pants+'" stroke-width="11" stroke-linecap="round"/><path d="M35 119H44M59 119H68" stroke="#2F6051" stroke-width="8" stroke-linecap="round"/><path d="'+armL+' '+armR+'" fill="none" stroke="'+shirt+'" stroke-width="11" stroke-linecap="round"/><rect x="44" y="34" width="12" height="13" rx="5" fill="#B0A073"/><path d="M32 52Q32 41 44 41H56Q68 41 68 52L67 84Q50 90 33 84Z" fill="'+shirt+'"/><circle cx="50" cy="23" r="16" fill="#B0A073"/>';return svg}
+function avatar(i){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 100 130");svg.setAttribute("class","avatar");svg.setAttribute("aria-hidden","true");
+ const C=["#2886A3","#2F6051","#7F8E5C","#ACD1AE","#B0A073"];
+ const k=i%10,shirt=C[[0,1,2,0,1,0,2,1,0,2][k]],pants=C[[1,0,1,2,0,1,0,2,1,0][k]];
+ const arms=[
+ "M36 50Q26 62 22 79 M64 50Q74 62 78 79",
+ "M36 50Q28 62 42 65 M64 50Q73 62 58 65",
+ "M36 50Q26 62 22 79 M64 50Q77 55 79 42",
+ "M36 50Q26 62 22 79 M64 50Q77 54 81 39",
+ "M36 50Q23 56 18 67 M64 50Q76 56 81 67",
+ "M36 50Q28 62 42 65 M64 50Q73 62 58 65",
+ "M36 50Q28 54 39 48 M64 50Q73 54 61 48",
+ "M36 50Q26 62 22 79 M64 50Q77 55 78 39",
+ "M36 50Q26 62 22 79 M64 50Q74 62 78 79",
+ "M36 50Q25 65 21 75 M64 50Q74 60 79 55"
+ ];
+ const accessories=[
+ '<path d="M32 22V18Q32 5 50 5Q68 5 68 18V22Z" fill="#2F6051"/><rect x="30" y="19" width="40" height="7" rx="3" fill="#ACD1AE"/><circle cx="50" cy="5" r="4" fill="#2F6051"/>',
+ '<rect x="35" y="53" width="30" height="22" rx="3" fill="#2F6051"/><rect x="38" y="56" width="24" height="16" rx="1" fill="#ACD1AE"/><path d="M43 65H57" stroke="#2886A3" stroke-width="2" stroke-linecap="round"/>',
+ '<rect x="73" y="29" width="13" height="24" rx="3" fill="#2F6051"/><rect x="76" y="32" width="7" height="15" rx="1" fill="#ACD1AE"/><circle cx="79.5" cy="50" r="1" fill="white"/>',
+ '<path d="M81 22V64Q81 70 76 70Q71 70 71 65" fill="none" stroke="#2F6051" stroke-width="2.5" stroke-linecap="round"/><path d="M58 25Q60 7 80 7Q96 7 99 25Q91 19 85 25Q78 19 72 25Q64 19 58 25Z" fill="#2886A3" stroke="#2F6051" stroke-width="1"/>',
+ '<path d="M32 25V20Q32 3 50 3Q68 3 68 20V25" fill="none" stroke="#2F6051" stroke-width="4"/><rect x="29" y="21" width="8" height="13" rx="3" fill="#2886A3"/><rect x="63" y="21" width="8" height="13" rx="3" fill="#2886A3"/>',
+ '<path d="M32 55Q42 52 50 58Q58 52 68 55V73Q58 70 50 76Q42 70 32 73Z" fill="white" stroke="#2F6051" stroke-width="2"/><path d="M50 58V76" stroke="#2F6051" stroke-width="1.5"/>',
+ '<rect x="35" y="39" width="30" height="19" rx="4" fill="#2F6051"/><rect x="39" y="35" width="9" height="5" rx="2" fill="#2F6051"/><circle cx="51" cy="48" r="6" fill="#ACD1AE"/><circle cx="51" cy="48" r="3" fill="#2886A3"/>',
+ '<path d="M78 40L78 57" stroke="#2F6051" stroke-width="5" stroke-linecap="round"/><rect x="73" y="29" width="10" height="14" rx="5" fill="#2F6051"/><path d="M73 36H83" stroke="#ACD1AE" stroke-width="1.5"/>',
+ '<path d="M37 45Q29 46 29 60V76H35M63 45Q71 46 71 60V76H65" stroke="#B0A073" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 43V58M62 43V58" stroke="#B0A073" stroke-width="3" stroke-linecap="round"/>',
+ '<path d="M72 48H85L83 62H74Z" fill="white" stroke="#2F6051" stroke-width="1.8"/><path d="M85 51Q92 51 90 55Q89 58 84 58" fill="none" stroke="#2F6051" stroke-width="1.8"/><path d="M72 48H85" stroke="#B0A073" stroke-width="3"/>'
+ ];
+ svg.innerHTML='<ellipse cx="50" cy="124" rx="27" ry="3" fill="#B0A073"/><path d="M43 83L40 119M57 83L62 119" stroke="'+pants+'" stroke-width="11" stroke-linecap="round"/><path d="M35 119H44M59 119H68" stroke="#2F6051" stroke-width="8" stroke-linecap="round"/><path d="'+arms[k]+'" fill="none" stroke="'+shirt+'" stroke-width="11" stroke-linecap="round"/><rect x="44" y="34" width="12" height="13" rx="5" fill="#B0A073"/><path d="M32 52Q32 41 44 41H56Q68 41 68 52L67 84Q50 90 33 84Z" fill="'+shirt+'"/><circle cx="50" cy="23" r="16" fill="#B0A073"/>'+accessories[k];
+ return svg
+}
 function landscape(){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","landscape-art");svg.setAttribute("viewBox","0 0 1400 650");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");svg.innerHTML='<path d="M0 220Q115 185 260 231T550 231T900 239T1400 220V650H0Z" fill="#ACD1AE"/><path d="M0 265Q200 218 400 271T800 268T1150 259T1400 270V650H0Z" fill="#f7f6f1"/><path d="M0 540Q170 490 370 550T730 551T1100 538T1400 545V650H0Z" fill="#ACD1AE"/><path d="M0 600Q220 570 430 608T850 605T1400 606V650H0Z" fill="#7F8E5C"/><path d="M935 613Q965 580 1043 586Q1110 570 1171 593Q1200 614 1140 625Q1020 645 952 630Z" fill="#2886A3"/><g fill="#B0A073"><rect x="31" y="190" width="8" height="61" rx="3"/><rect x="1363" y="201" width="8" height="57" rx="3"/><rect x="47" y="509" width="8" height="60" rx="3"/><rect x="1350" y="511" width="8" height="60" rx="3"/></g><g fill="#2F6051"><ellipse cx="35" cy="188" rx="24" ry="40"/><ellipse cx="1367" cy="199" rx="21" ry="35"/><ellipse cx="51" cy="508" rx="22" ry="37"/><ellipse cx="1354" cy="509" rx="24" ry="41"/></g><g fill="#7F8E5C"><circle cx="69" cy="220" r="18"/><circle cx="1331" cy="231" r="18"/><circle cx="88" cy="544" r="18"/><circle cx="1316" cy="547" r="20"/></g>';return svg}
 let user=null, sessions={}, selected="", config=null, own=null, ready=false, connected=false, loaded=false, ownLoaded=false, busy=false, err="", info="", unsub=[], draft="", nickname="", page=0, viewOverride="", lastSession=null;
 let newDraft={title:"Jaarafsluiting team 2026",questionCount:"2",q1:"Wat was jouw grootste succes of mooiste moment van het afgelopen jaar dat je graag wilt delen?",q2:"Wat zou je komend jaar graag willen bereiken of meemaken? Wat is jouw wens voor het nieuwe jaar?",expected:"10",identity:"named",mode:"manual"};
