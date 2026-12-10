@@ -18,32 +18,38 @@ function avatar(i){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
  svg.setAttribute("viewBox","0 0 100 130");svg.setAttribute("class","avatar");svg.setAttribute("aria-hidden","true");
  const C=["#2886A3","#2F6051","#7F8E5C","#ACD1AE","#B0A073"];
- const k=i%10,shirt=C[[0,1,2,0,1,0,2,1,0,2][k]],pants=C[[1,0,1,2,0,1,0,2,1,0][k]];
- const arms=[
- "M36 50Q26 62 22 79 M64 50Q74 62 78 79",
- "M36 50Q28 62 42 65 M64 50Q73 62 58 65",
- "M36 50Q26 62 22 79 M64 50Q77 55 79 42",
- "M36 50Q26 62 22 79 M64 50Q77 54 81 39",
- "M36 50Q23 56 18 67 M64 50Q76 56 81 67",
- "M36 50Q28 62 42 65 M64 50Q73 62 58 65",
- "M36 50Q28 54 39 48 M64 50Q73 54 61 48",
- "M36 50Q26 62 22 79 M64 50Q77 55 78 39",
- "M36 50Q26 62 22 79 M64 50Q74 62 78 79",
- "M36 50Q25 65 21 75 M64 50Q74 60 79 55"
+ // Illustratieve huidtinten, uitsluitend voor de figuren; geen koppeling aan identiteit.
+ const skin=["#EAC6A2","#9B644B","#D8A57F","#694333","#F2D8BD","#B0A073","#80533B","#C48D67","#EAC6A2","#9B644B"];
+ const k=i%10,S=skin[k],shirt=C[[0,1,2,0,1,0,2,1,0,2][k]],pants=C[[1,0,1,2,0,1,0,2,1,0][k]];
+ const path=(d,stroke,w)=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ const fill=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
+ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const head=(x,y,dir)=>dir===0?dot(x,y,15,S):'<g transform="translate('+x+' '+y+') scale('+dir+' 1)"><path d="M-13 3Q-17 -10 -6 -15Q6 -20 13 -9L15 -2Q19 1 16 4L13 5Q12 15 1 15Q-11 13 -13 3Z" fill="'+S+'"/></g>';
+ const torso=(x,y,angle,w=32,h=40)=>'<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" fill="'+shirt+'" transform="rotate('+angle+' '+x+' '+(y+h/2)+')"/>';
+ const poses=[
+ // Wandelen, met muts.
+ {shadow:[50,123,32],legs:"M43 81Q42 99 30 116 M55 82Q64 98 72 115",feet:"M25 117H35 M69 116L78 119",arms:"M39 47Q28 61 24 74 M62 48Q71 58 76 63",body:[50,41,-7,31,43],neck:[48,37],h:[46,25,-1],prop:'<g transform="translate(-4 2) rotate(-8 50 23)"><path d="M34 22V18Q34 5 50 5Q66 5 66 18V22Z" fill="#2F6051"/><rect x="32" y="19" width="36" height="6" rx="3" fill="#ACD1AE"/><circle cx="50" cy="5" r="4" fill="#2F6051"/></g>'},
+ // Tablet bekijken, licht voorover.
+ {shadow:[50,123,23],legs:"M43 83L40 118 M56 83L62 118",feet:"M35 119H44 M59 119H69",arms:"M40 48Q26 57 43 67 M62 50Q75 61 58 67",body:[51,42,6,33,42],neck:[53,38],h:[55,26,1],prop:'<g transform="rotate(8 50 65)"><rect x="35" y="53" width="30" height="22" rx="3" fill="#2F6051"/><rect x="38" y="56" width="24" height="16" rx="1" fill="#ACD1AE"/><path d="M43 65H57" stroke="#2886A3" stroke-width="2" stroke-linecap="round"/></g>'},
+ // Rennen: twee verschillende beenhoeken, armzwaai.
+ {shadow:[51,123,33],legs:"M47 78L68 93L86 112 M48 78L28 93L16 78",feet:"M83 112L92 116 M13 74L19 80",arms:"M47 46L26 57L17 44 M63 51L78 65L86 50",body:[53,39,19,29,43],neck:[62,36],h:[65,23,1],prop:""},
+ // Paraplu, rustig opzij.
+ {shadow:[49,123,24],legs:"M43 83L38 118 M54 83L60 118",feet:"M32 119H42 M57 119H67",arms:"M36 49Q24 62 22 77 M63 49Q77 57 80 40",body:[49,41,-4,32,43],neck:[48,37],h:[47,23,-1],prop:'<path d="M81 22V64Q81 70 76 70Q71 70 71 65" fill="none" stroke="#2F6051" stroke-width="2.5" stroke-linecap="round"/><path d="M58 25Q60 7 80 7Q96 7 99 25Q91 19 85 25Q78 19 72 25Q64 19 58 25Z" fill="#2886A3" stroke="#2F6051" stroke-width="1"/>'},
+ // Koptelefoon, ontspannen zittend met gekruiste benen.
+ {shadow:[50,121,33],legs:"M45 87L29 98L62 113 M57 87L73 100L38 114",feet:"M61 114H70 M29 115H39",arms:"M38 52Q26 65 34 86 M62 52Q75 67 66 86",body:[50,44,-6,32,44],neck:[48,41],h:[47,28,0],prop:'<g transform="translate(-3 5)"><path d="M32 25V20Q32 3 50 3Q68 3 68 20V25" fill="none" stroke="#2F6051" stroke-width="4"/><rect x="29" y="21" width="8" height="13" rx="3" fill="#2886A3"/><rect x="63" y="21" width="8" height="13" rx="3" fill="#2886A3"/></g>'},
+ // Lezen, zittend met gebogen knieën.
+ {shadow:[53,122,32],legs:"M47 88L72 94L77 116 M43 89L56 108L33 117",feet:"M74 118H85 M26 118H36",arms:"M39 57Q31 67 44 77 M61 57Q74 69 60 77",body:[50,49,9,32,41],neck:[53,45],h:[55,32,1],prop:'<g transform="translate(2 10) rotate(5 50 65)"><path d="M32 55Q42 52 50 58Q58 52 68 55V73Q58 70 50 76Q42 70 32 73Z" fill="white" stroke="#2F6051" stroke-width="2"/><path d="M50 58V76" stroke="#2F6051" stroke-width="1.5"/></g>'},
+ // Fotograferen, driekwart gedraaid.
+ {shadow:[50,123,25],legs:"M42 83L33 117 M56 83L65 118",feet:"M28 119H37 M62 119H72",arms:"M39 47Q25 37 43 31 M63 48Q76 36 58 31",body:[51,42,8,31,43],neck:[54,37],h:[55,24,1],prop:'<g transform="translate(2 -13) rotate(5 50 48)"><rect x="35" y="39" width="30" height="19" rx="4" fill="#2F6051"/><rect x="39" y="35" width="9" height="5" rx="2" fill="#2F6051"/><circle cx="51" cy="48" r="6" fill="#ACD1AE"/><circle cx="51" cy="48" r="3" fill="#2886A3"/></g>'},
+ // Microfoon, gebarend.
+ {shadow:[51,123,25],legs:"M43 82L36 118 M56 83L63 118",feet:"M31 119H41 M59 119H69",arms:"M39 49Q25 49 17 38 M63 49Q77 55 77 39",body:[51,41,-4,32,44],neck:[50,37],h:[50,23,1],prop:'<path d="M78 40L78 57" stroke="#2F6051" stroke-width="5" stroke-linecap="round"/><rect x="73" y="29" width="10" height="14" rx="5" fill="#2F6051"/><path d="M73 36H83" stroke="#ACD1AE" stroke-width="1.5"/>'},
+ // Zijaanzicht wandelaar, kleine rugzak.
+ {shadow:[50,123,32],legs:"M44 82L28 100L20 118 M55 82L67 100L78 116",feet:"M15 119H24 M75 118H84",arms:"M41 49Q30 64 22 68 M59 48Q68 59 59 71",body:[49,41,12,28,44],neck:[53,37],h:[55,23,1],prop:'<rect x="25" y="45" width="15" height="32" rx="7" fill="#B0A073" stroke="#2F6051" stroke-width="1.5"/><path d="M42 45Q48 54 43 69" stroke="#B0A073" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ // Liggend in het park, ontspannen en zonder accessoire.
+ {shadow:[50,123,42],legs:"M52 105L70 93L88 114 M53 110L79 119",feet:"M85 114L94 115 M79 119H89",arms:"M24 96L12 109L26 116 M35 93Q45 80 48 67",body:[35,80,-69,28,43],neck:[19,91],h:[15,80,-1],prop:""}
  ];
- const accessories=[
- '<path d="M32 22V18Q32 5 50 5Q68 5 68 18V22Z" fill="#2F6051"/><rect x="30" y="19" width="40" height="7" rx="3" fill="#ACD1AE"/><circle cx="50" cy="5" r="4" fill="#2F6051"/>',
- '<rect x="35" y="53" width="30" height="22" rx="3" fill="#2F6051"/><rect x="38" y="56" width="24" height="16" rx="1" fill="#ACD1AE"/><path d="M43 65H57" stroke="#2886A3" stroke-width="2" stroke-linecap="round"/>',
- '<rect x="73" y="29" width="13" height="24" rx="3" fill="#2F6051"/><rect x="76" y="32" width="7" height="15" rx="1" fill="#ACD1AE"/><circle cx="79.5" cy="50" r="1" fill="white"/>',
- '<path d="M81 22V64Q81 70 76 70Q71 70 71 65" fill="none" stroke="#2F6051" stroke-width="2.5" stroke-linecap="round"/><path d="M58 25Q60 7 80 7Q96 7 99 25Q91 19 85 25Q78 19 72 25Q64 19 58 25Z" fill="#2886A3" stroke="#2F6051" stroke-width="1"/>',
- '<path d="M32 25V20Q32 3 50 3Q68 3 68 20V25" fill="none" stroke="#2F6051" stroke-width="4"/><rect x="29" y="21" width="8" height="13" rx="3" fill="#2886A3"/><rect x="63" y="21" width="8" height="13" rx="3" fill="#2886A3"/>',
- '<path d="M32 55Q42 52 50 58Q58 52 68 55V73Q58 70 50 76Q42 70 32 73Z" fill="white" stroke="#2F6051" stroke-width="2"/><path d="M50 58V76" stroke="#2F6051" stroke-width="1.5"/>',
- '<rect x="35" y="39" width="30" height="19" rx="4" fill="#2F6051"/><rect x="39" y="35" width="9" height="5" rx="2" fill="#2F6051"/><circle cx="51" cy="48" r="6" fill="#ACD1AE"/><circle cx="51" cy="48" r="3" fill="#2886A3"/>',
- '<path d="M78 40L78 57" stroke="#2F6051" stroke-width="5" stroke-linecap="round"/><rect x="73" y="29" width="10" height="14" rx="5" fill="#2F6051"/><path d="M73 36H83" stroke="#ACD1AE" stroke-width="1.5"/>',
- '<path d="M37 45Q29 46 29 60V76H35M63 45Q71 46 71 60V76H65" stroke="#B0A073" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 43V58M62 43V58" stroke="#B0A073" stroke-width="3" stroke-linecap="round"/>',
- '<path d="M72 48H85L83 62H74Z" fill="white" stroke="#2F6051" stroke-width="1.8"/><path d="M85 51Q92 51 90 55Q89 58 84 58" fill="none" stroke="#2F6051" stroke-width="1.8"/><path d="M72 48H85" stroke="#B0A073" stroke-width="3"/>'
- ];
- svg.innerHTML='<ellipse cx="50" cy="124" rx="27" ry="3" fill="#B0A073"/><path d="M43 83L40 119M57 83L62 119" stroke="'+pants+'" stroke-width="11" stroke-linecap="round"/><path d="M35 119H44M59 119H68" stroke="#2F6051" stroke-width="8" stroke-linecap="round"/><path d="'+arms[k]+'" fill="none" stroke="'+shirt+'" stroke-width="11" stroke-linecap="round"/><rect x="44" y="34" width="12" height="13" rx="5" fill="#B0A073"/><path d="M32 52Q32 41 44 41H56Q68 41 68 52L67 84Q50 90 33 84Z" fill="'+shirt+'"/><circle cx="50" cy="23" r="16" fill="#B0A073"/>'+accessories[k];
+ const p=poses[k];
+ svg.innerHTML='<ellipse cx="'+p.shadow[0]+'" cy="'+p.shadow[1]+'" rx="'+p.shadow[2]+'" ry="3" fill="#B0A073"/>'+path(p.legs,pants,10)+path(p.feet,"#2F6051",7)+path(p.arms,shirt,10)+dot(p.neck[0],p.neck[1],6,S)+torso(...p.body)+head(...p.h)+p.prop;
  return svg
 }
 function landscape(){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","landscape-art");svg.setAttribute("viewBox","0 0 1400 650");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");svg.innerHTML='<path d="M0 220Q115 185 260 231T550 231T900 239T1400 220V650H0Z" fill="#ACD1AE"/><path d="M0 265Q200 218 400 271T800 268T1150 259T1400 270V650H0Z" fill="#f7f6f1"/><path d="M0 540Q170 490 370 550T730 551T1100 538T1400 545V650H0Z" fill="#ACD1AE"/><path d="M0 600Q220 570 430 608T850 605T1400 606V650H0Z" fill="#7F8E5C"/><path d="M935 613Q965 580 1043 586Q1110 570 1171 593Q1200 614 1140 625Q1020 645 952 630Z" fill="#2886A3"/><g fill="#B0A073"><rect x="31" y="190" width="8" height="61" rx="3"/><rect x="1363" y="201" width="8" height="57" rx="3"/><rect x="47" y="509" width="8" height="60" rx="3"/><rect x="1350" y="511" width="8" height="60" rx="3"/></g><g fill="#2F6051"><ellipse cx="35" cy="188" rx="24" ry="40"/><ellipse cx="1367" cy="199" rx="21" ry="35"/><ellipse cx="51" cy="508" rx="22" ry="37"/><ellipse cx="1354" cy="509" rx="24" ry="41"/></g><g fill="#7F8E5C"><circle cx="69" cy="220" r="18"/><circle cx="1331" cy="231" r="18"/><circle cx="88" cy="544" r="18"/><circle cx="1316" cy="547" r="20"/></g>';return svg}
